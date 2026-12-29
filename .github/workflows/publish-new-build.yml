@@ -1,0 +1,22 @@
+name: Publish new build
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace site contents with zip build
+        run: |
+          mkdir -p /tmp/build
+          unzip -q chitthi-ghp.zip -d /tmp/build
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name og-image.png ! -name chitthi-ghp.zip ! -name .github -exec rm -rf {} +
+          cp -a /tmp/build/. .
+          rm -f chitthi-ghp.zip .github/workflows/publish-new-build.yml
+          rmdir .github/workflows .github 2>/dev/null || true
+          git config user.name "Maruf Talukder"
+          git config user.email "talukder_41250202809@nub.ac.bd"
+          git add -A
+          git commit -m "Update Chitthi site to new build"
+          git push
